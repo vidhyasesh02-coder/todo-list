@@ -31,7 +31,7 @@ function TodoForm({ onAddTodo }) {
 
       <button
         type="submit"
-        //disabled={!workingTodoTitle.trim()}
+        
         disabled={!isValidTodoTitle(workingTodoTitle)}
       >
         Add Todo
