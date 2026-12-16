@@ -1,0 +1,94 @@
+
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  background-color: #ffffff;
+  border: 1px solid #dbe1ea;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  list-style: none;
+}
+
+.todoItem:hover {
+  background-color: #eef2ff;
+  border-color: #a5b4fc;
+}
+.todoItem .todoTitle:hover:not(:disabled) {
+  background-color: transparent;
+  color: #4338ca;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.todoTitle {
+  flex: 1;
+  min-width: 0;
+  color: #1e293b;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.todoTitle:hover {
+  background-color: transparent;
+  color: #4338ca;
+}
+
+
+.todoTitle:focus-visible {
+  outline: 3px solid #a5b4fc;
+  border-radius: 4px;
+}
+
+.completed {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.deleteButton {
+  background-color: #dc2626;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.editForm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.editInput {
+  flex: 1;
+  min-width: 180px;
+}
+
+@media (max-width: 600px) {
+  .todoItem {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .deleteButton {
+    margin-left: 4px;
+  }
+
+  
+}
