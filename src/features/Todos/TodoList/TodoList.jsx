@@ -6,8 +6,9 @@ function TodoList({
   todoList,
   onCompleteTodo,
   onUpdateTodo,
-  dataVersion,
-  statusFilter,
+  onDeleteTodo,
+   dataVersion,
+    statusFilter,
 }) {
   const filteredTodoList = useMemo(() => {
     if (statusFilter === 'active') {
@@ -19,17 +20,14 @@ function TodoList({
     }
 
     return todoList;
-  }, [todoList, dataVersion, statusFilter]);
+  },  [todoList,  dataVersion, statusFilter]);
 
-  let emptyMessage = '';
-
-  if (statusFilter === 'active') {
-    emptyMessage = 'No active todos found.';
-  } else if (statusFilter === 'completed') {
-    emptyMessage = 'No completed todos found.';
-  } else {
-    emptyMessage = 'Add todo above to get started.';
-  }
+  const emptyMessage =
+  statusFilter === 'active'
+    ? 'No active todos found.'
+    : statusFilter === 'completed'
+      ? 'No completed todos found.'
+      : 'Add todo above to get started.';
 
   return (
     <>
@@ -43,6 +41,7 @@ function TodoList({
               todo={todo}
               onCompleteTodo={onCompleteTodo}
               onUpdateTodo={onUpdateTodo}
+              onDeleteTodo={onDeleteTodo}
             />
           ))}
         </ul>

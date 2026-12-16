@@ -1,6 +1,7 @@
 
 
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
+import styles from './TodosPage.module.css';
 import { useEffect, useReducer } from 'react';
 
 import { useSearchParams } from 'react-router';
@@ -115,8 +116,8 @@ dispatch({
   payload: { todos: data.tasks },
 });
       
-    }  catch (error) {
-  const isFilterError =
+    }  catch {
+    const isFilterError =
     debouncedFilterTerm ||
     sortBy !== 'createdAt' ||
     sortDirection !== 'desc';
@@ -125,8 +126,8 @@ dispatch({
     type: TODO_ACTIONS.FETCH_ERROR,
     payload: {
       message: isFilterError
-        ? `Error filtering/sorting todos: ${error.message}`
-        : `Error fetching todos: ${error.message}`,
+  ? 'Unable to filter or sort todos. Please try again.'
+  : 'Unable to load your todos. Please try again.',
       isFilterError: Boolean(isFilterError),
     },
   });
@@ -192,13 +193,13 @@ const handlePageChange = (nextPage) => {
       },
     });
 
-  } catch (error) {
+  } catch  {
     // Remove temporary todo if adding fails
     dispatch({
       type: TODO_ACTIONS.ADD_TODO_ERROR,
       payload: {
         temporaryId: newTodo.id,
-        message: error.message,
+        message: 'Unable to add your todo. Please try again.',
       },
     });
   }
@@ -240,14 +241,14 @@ async function completeTodo(id) {
       payload: { id },
     });
 
-  } catch (error) {
-    // Restore the original todo if the request fails
+  } catch   {
+      // Restore the original todo if the request fails
     dispatch({
       type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
       payload: {
         id,
         originalTodo,
-        message: error.message,
+        message: 'Unable to complete your todo. Please try again.',
       },
     });
   }
@@ -293,14 +294,14 @@ async function updateTodo(editedTodo) {
       payload: { id: editedTodo.id },
     });
 
-  } catch (error) {
+  } catch  {
     // Restore the original todo if the request fails
     dispatch({
       type: TODO_ACTIONS.UPDATE_TODO_ERROR,
       payload: {
         id: editedTodo.id,
         originalTodo,
-        message: error.message,
+        message: 'Unable to update your todo. Please try again.',
       },
     });
   }
@@ -310,117 +311,161 @@ async function updateTodo(editedTodo) {
  
 
 }
-  return (
-  <div>
-    
-{error && (
-  <div>
-    <p>{error}</p>
-    <button
-      type="button"
-      onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
-    >
-      Clear Error
-    </button>
-  </div>
-)}
 
 
+async function deleteTodo(id) {
+  // Save the original todo and its position in case the request fails
+  const originalIndex = todoList.findIndex(todo => todo.id === id);
+  const originalTodo = todoList[originalIndex];
 
+  if (!originalTodo) return;
 
-{filterError && (
-  <div>
-    <p>{filterError}</p>
+  // Optimistically remove the todo
+  dispatch({
+    type: TODO_ACTIONS.DELETE_TODO_START,
+    payload: { id },
+  });
 
-    <button
-      type="button"
-      onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })}
-    >
-      Clear Filter Error
-    </button>
-
-    <button
-      type="button"
-      onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
-    >
-      Reset Filters
-    </button>
-  </div>
-)}
-
-
-
-
-
-    {isTodoListLoading && <p>Loading todos...</p>}
-
-  <StatusFilter />
-<SortBy
-  sortBy={sortBy}
-  sortDirection={sortDirection}
-  onSortByChange={(newSortBy) =>
-    dispatch({
-      type: TODO_ACTIONS.SET_SORT,
-      payload: {
-        sortBy: newSortBy,
-        sortDirection,
+  try {
+    const response = await fetch(`/api/tasks/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'X-CSRF-TOKEN': token,
       },
-    })
-  }
-  onSortDirectionChange={(newSortDirection) =>
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to delete todo');
+    }
+
     dispatch({
-      type: TODO_ACTIONS.SET_SORT,
+      type: TODO_ACTIONS.DELETE_TODO_SUCCESS,
+      payload: { id },
+    });
+
+  } catch  {
+    // Restore the original todo if deletion fails
+    dispatch({
+      type: TODO_ACTIONS.DELETE_TODO_ERROR,
       payload: {
-        sortBy,
-        sortDirection: newSortDirection,
+        index: originalIndex,
+        originalTodo,
+        message: 'Unable to delete your todo. Please try again.',
       },
-    })
+    });
   }
-/>
-
-
-
-<FilterInput
-  filterTerm={filterTerm}
-  onFilterChange={handleFilterChange}
-/>
-<TodoForm onAddTodo={addTodo} />
-
-    <TodoList
-      todoList={todoList}
-      onCompleteTodo={completeTodo}
-      onUpdateTodo={updateTodo}
-      dataVersion={dataVersion}
-      statusFilter={statusFilter}
-    />
-
-
-<div>
-  <button
-    type="button"
-    onClick={() => handlePageChange(page - 1)}
-    disabled={page === 0}
-  >
-    Previous
-  </button>
-
-  <span> Page {page + 1} </span>
-
-  <button
-    type="button"
-    onClick={() => handlePageChange(page + 1)}
-  >
-    Next
-  </button>
-</div>
-
-
-
-    
-  </div>
-);
 }
 
+  
+  return (
+    <main className={styles.page}>
+      <header className={styles.pageHeader}>
+        <h2 className={styles.pageTitle}>My Todos</h2>
+        <p className={styles.pageDescription}>
+          Organize your tasks and track your progress.
+        </p>
+      </header>
 
+      {error && (
+        <div className={styles.errorMessage} role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
+          >
+            Clear Error
+          </button>
+        </div>
+      )}
 
+      {filterError && (
+        <div className={styles.filterError} role="alert">
+          <p>{filterError}</p>
+          <button
+            type="button"
+            onClick={() =>
+              dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })
+            }
+          >
+            Clear Filter Error
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
+          >
+            Reset Filters
+          </button>
+        </div>
+      )}
+
+      {isTodoListLoading && (
+        <p className={styles.loading} role="status">
+          Loading todos...
+        </p>
+      )}
+
+      <section className={styles.controlPanel} aria-label="Todo controls">
+        <StatusFilter />
+
+        <SortBy
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={(newSortBy) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: { sortBy: newSortBy, sortDirection },
+            })
+          }
+          onSortDirectionChange={(newSortDirection) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: { sortBy, sortDirection: newSortDirection },
+            })
+          }
+        />
+
+        <FilterInput
+          filterTerm={filterTerm}
+          onFilterChange={handleFilterChange}
+        />
+      </section>
+
+      <section className={styles.addTodoPanel}>
+        <h3 className={styles.sectionTitle}>Add a New Todo</h3>
+        <TodoForm onAddTodo={addTodo} />
+      </section>
+
+      <section className={styles.listPanel} aria-label="Todo list">
+        <TodoList
+          todoList={todoList}
+          onCompleteTodo={completeTodo}
+          onUpdateTodo={updateTodo}
+          dataVersion={dataVersion}
+          statusFilter={statusFilter}
+          onDeleteTodo={deleteTodo}
+        />
+      </section>
+
+      <nav className={styles.pagination} aria-label="Todo list pagination">
+        <button
+          type="button"
+          onClick={() => handlePageChange(page - 1)}
+          disabled={page === 0}
+        >
+          Previous
+        </button>
+
+        <span>Page {page + 1}</span>
+
+        <button
+          type="button"
+          onClick={() => handlePageChange(page + 1)}
+        >
+          Next
+        </button>
+      </nav>
+    </main>
+  );
+}
 export default TodosPage;

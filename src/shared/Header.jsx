@@ -1,18 +1,21 @@
 
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import Logoff from '../features/Logoff';
 import Navigation from './Navigation';
+import styles from '../components/Header.module.css';
 
 function Header() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <header>
-      <h1>Todo List</h1>
+    <header className={styles.header}>
+      <div className={styles.headerContent}>
+        <h1 className={styles.logo}>Todo List Tracker Application</h1>
 
-      <Navigation />
+        <Navigation />
 
-      {isAuthenticated && <Logoff />}
+        {isAuthenticated && <Logoff />}
+      </div>
     </header>
   );
 }

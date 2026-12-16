@@ -1,50 +1,50 @@
-/* function TodoListItem({ todo }) {
-  return (
-    <li>{todo.title}</li>
-  );
-}
-
-export default TodoListItem; */
 
 import { useState } from 'react';
 import TextInputWithLabel from '../../../shared/TextInputWithLabel';
-
 import { isValidTodoTitle } from '../../../utils/todoValidation';
+import styles from './TodoListItem.module.css';
 
+function TodoListItem({
+  todo,
+  onCompleteTodo,
+  onUpdateTodo,
+  onDeleteTodo,
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [workingTitle, setWorkingTitle] = useState(todo.title);
 
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo  }) {
+  const handleEdit = (event) => {
+    setWorkingTitle(event.target.value);
+  };
 
- const [isEditing, setIsEditing] = useState(false);
- const [workingTitle, setWorkingTitle] = useState(todo.title);
+  const handleCancel = () => {
+    setIsEditing(false);
+    setWorkingTitle(todo.title);
+  };
 
- const handleEdit = (event) => {
-  setWorkingTitle(event.target.value);
-};
-
- const handleCancel = () => {
-  setIsEditing(false);
-  setWorkingTitle(todo.title);
-};
-
- const handleUpdate = (event) => {
+  const handleUpdate = (event) => {
   if (!isEditing) return;
 
   event.preventDefault();
 
-  onUpdateTodo({ ...todo, title: workingTitle });
+  if (!isValidTodoTitle(workingTitle)) {
+    return;
+  }
+
+  onUpdateTodo({ ...todo, title: workingTitle.trim() });
 
   setIsEditing(false);
 };
-    
-return (
-  <li>
-    <form onSubmit={handleUpdate}>
+
+  return (
+    <li className={styles.todoItem}>
       {isEditing ? (
-        <>
+        <form onSubmit={handleUpdate} className={styles.editForm}>
           <TextInputWithLabel
             elementId={`editTodo-${todo.id}`}
             labelText="Edit Todo"
             value={workingTitle}
+            maxLength={100}
             onChange={handleEdit}
           />
 
@@ -58,22 +58,42 @@ return (
           >
             Update
           </button>
-        </>
+        </form>
       ) : (
         <>
           <input
+            className={styles.checkbox}
             type="checkbox"
             checked={todo.isCompleted}
             onChange={() => onCompleteTodo(todo.id)}
+            aria-label={`Mark ${todo.title} as ${
+              todo.isCompleted ? 'active' : 'completed'
+            }`}
           />
 
-          <span onClick={() => setIsEditing(true)}>
+          <button
+            type="button"
+            className={`${styles.todoTitle} ${
+              todo.isCompleted ? styles.completed : ''
+            }`}
+            onClick={() => setIsEditing(true)}
+            aria-label={`Edit ${todo.title}`}
+          >
             {todo.title}
-          </span>
+          </button>
+
+          <button
+            type="button"
+            className={styles.deleteButton}
+            onClick={() => onDeleteTodo(todo.id)}
+            aria-label={`Delete ${todo.title}`}
+          >
+            Delete
+          </button>
         </>
       )}
-    </form>
-  </li>
-);
+    </li>
+  );
 }
+
 export default TodoListItem;

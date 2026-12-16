@@ -1,20 +1,21 @@
 
 import { NavLink } from 'react-router';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
+import styles from '../components/Navigation.module.css';
 
 function Navigation() {
   const { isAuthenticated } = useAuth();
 
-  const linkStyle = ({ isActive }) => ({
-    fontWeight: isActive ? 'bold' : 'normal',
-    textDecoration: isActive ? 'underline' : 'none',
-  });
-
   return (
-    <nav>
-      <ul style={{ display: 'flex', gap: '20px', listStyle: 'none' }}>
+    <nav className={styles.navigation}>
+      <ul className={styles.navList}>
         <li>
-          <NavLink to="/about" style={linkStyle}>
+          <NavLink
+            to="/about"
+            className={({ isActive }) =>
+              isActive ? styles.activeLink : styles.navLink
+            }
+          >
             About
           </NavLink>
         </li>
@@ -22,19 +23,35 @@ function Navigation() {
         {isAuthenticated ? (
           <>
             <li>
-              <NavLink to="/todos" style={linkStyle}>
+              <NavLink
+                to="/todos"
+                className={({ isActive }) =>
+                  isActive ? styles.activeLink : styles.navLink
+                }
+              >
                 Todos
               </NavLink>
             </li>
+
             <li>
-              <NavLink to="/profile" style={linkStyle}>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  isActive ? styles.activeLink : styles.navLink
+                }
+              >
                 Profile
               </NavLink>
             </li>
           </>
         ) : (
           <li>
-            <NavLink to="/login" style={linkStyle}>
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                isActive ? styles.activeLink : styles.navLink
+              }
+            >
               Login
             </NavLink>
           </li>

@@ -1,0 +1,39 @@
+
+.navigation {
+  display: flex;
+  align-items: center;
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  list-style: none;
+}
+
+.navLink {
+  color: #475569;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.navLink:hover {
+  color: #4338ca;
+}
+
+.activeLink {
+  color: #4338ca;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid #4338ca;
+  padding-bottom: 5px;
+}
+
+@media (max-width: 600px) {
+  .navList {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+}

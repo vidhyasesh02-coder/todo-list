@@ -10,14 +10,18 @@ function TodoForm({ onAddTodo }) {
   const [workingTodoTitle, setWorkingTodoTitle] = useState('');
 
   const handleAddTodo = (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    onAddTodo(workingTodoTitle);
+  if (!isValidTodoTitle(workingTodoTitle)) {
+    return;
+  }
 
-    setWorkingTodoTitle('');
+  onAddTodo(workingTodoTitle.trim());
 
-    inputRef.current.focus();
-  };
+  setWorkingTodoTitle('');
+
+  inputRef.current.focus();
+};
 
   return (
     <form onSubmit={handleAddTodo}>
@@ -26,6 +30,7 @@ function TodoForm({ onAddTodo }) {
   labelText="Todo"
   ref={inputRef}
   value={workingTodoTitle}
+  maxLength={100}
   onChange={(event) => setWorkingTodoTitle(event.target.value)}
 />
 
